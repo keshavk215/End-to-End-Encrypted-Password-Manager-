@@ -1,43 +1,37 @@
 # End-to-End Encrypted Password Manager
 
-A secure, local-first command-line password manager built in Python. This application is designed on a **zero-knowledge** principle, meaning the master password is never stored, and all data in the vault is protected with **end-to-end encryption (E2EE)**. Even if the encrypted vault file is compromised, the contents remain cryptographically secure.
+## 📌 Project Overview
 
-## Key Features
+A secure, local-first CLI password manager that prioritizes security and privacy. Unlike cloud managers, this application utilizes a  **Zero-Knowledge Architecture** , meaning the master password is never stored or transmitted. The vault is encrypted entirely on the client side using military-grade standards.
 
-- **Zero-Knowledge Architecture**: The master password is the sole key to the vault and is never stored on disk.
-- **Strong Key Derivation**: Uses **Argon2id**, a modern, memory-hard hashing function, to derive the encryption key from the master password, protecting against brute-force attacks.
-- **Authenticated Encryption**: Employs **AES-256-GCM** to encrypt vault data, which ensures both the confidentiality and integrity of the credentials, protecting against tampering.
-- **Secure Password Generation**: Includes a utility for generating cryptographically secure random passwords of specified length and complexity.
-- **Command-Line Interface**: A simple and efficient CLI for adding, retrieving, updating, and deleting credentials from the encrypted vault.
+## 🚀 Key Security Features
 
-## Tech Stack
+* **Zero-Knowledge Architecture:** The application does not know your master password. It is only used in memory to derive the encryption key and then immediately discarded.
+* **Argon2id Key Derivation:** To protect against Brute-Force and Rainbow Table attacks, the master password is hashed using **Argon2id** (memory-hard function) with 64MB memory cost to derive the AES key.
+* **AES-256-GCM Encryption:** The vault contents are secured using **AES-256** in  **Galois/Counter Mode (GCM)** . This provides both confidentiality (data is unreadable) and integrity (tampering is detected).
+* **Cryptographically Secure Randomness:** Uses Python's `secrets` module (OS entropy) instead of `random` (pseudo-random) for password generation.
 
-- **Language**: Python 3
-- **Cryptography Libraries**:
-  - `cryptography` (for AES-256-GCM)
-  - `argon2-cffi` (for Argon2id key derivation)
-- **Dependencies**: `pyperclip` (for copying passwords to clipboard)
+## 🛠️ Tech Stack
 
-## Security Architecture
+* **Language:** Python
+* **Cryptography:** `cryptography` library (libsodium bindings)
+* **Algorithms:** Argon2id, AES-256-GCM, SHA-256
 
-The security of the password manager relies on a robust cryptographic flow:
+## ⚙️ How to Run
 
-1. **Key Derivation**: When a user enters their master password, it is combined with a unique, randomly-generated salt (stored alongside the vault). This combination is fed into the Argon2id Key Derivation Function (KDF) to produce a strong 256-bit encryption key. This process is computationally expensive, making brute-force attacks infeasible.
-2. **Encryption**: When adding a new entry, the data is encrypted using AES-256 in Galois/Counter Mode (GCM). GCM is an authenticated encryption mode that provides an authentication tag. The encrypted data, a random nonce, and the authentication tag are stored in the vault file.
-3. **Decryption**: To read the vault, the user provides the master password, the key is re-derived, and AES-256-GCM is used to decrypt the data. The authentication tag is checked during this process; if the encrypted data has been tampered with in any way, the decryption will fail.
+1. **Install Dependencies**
+   ```
+   pip install cryptography
+   ```
+2. **Run the Application**
+   ```
+   python main.py
+   ```
+3. **Usage**
+   * **First Run:** Set a Master Password.
+   * **Subsequent Runs:** Enter the password to decrypt the vault.
+   * **Data Storage:** All data is saved in `my_vault.json`. You can inspect this file to see that it contains only unreadable ciphertext, salt, and nonce.
 
-## Setup and Installation (Placeholder)
+## ⚠️ Note
 
-1. Clone the repository: `git clone <your-repo-link>`
-2. Navigate to the directory: `cd password-manager`
-3. Install dependencies: `pip install -r requirements.txt`
-
-## Usage (Placeholder)
-
-`python -m pw_manager.main <command> [options]`
-
-**Example Commands:**
-
-- `python -m pw_manager.main add --service "google.com"`
-- `python -m pw_manager.main get --service "google.com"`
-- `python -m pw_manager.main generate`
+If you lose your Master Password, your data is  **permanently lost** . There is no "Forgot Password" feature, as that would constitute a backdoor in the encryption.
